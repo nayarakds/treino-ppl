@@ -1,0 +1,227 @@
+(() => {
+const $ = (s, el = document) => el.querySelector(s);
+const app = $("#app");
+const KEY = "treino-ppl-v1";
+const ORDEM = ["push", "pull", "legs"];
+const DIAS = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
+
+const load = () => {
+  try { return Object.assign({ feitos: [], cargas: {}, pesos: [], inicio: null, meta: 60 }, JSON.parse(localStorage.getItem(KEY))); }
+  catch { return { feitos: [], cargas: {}, pesos: [], inicio: null, meta: 60 }; }
+};
+let S = load();
+const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+const hoje = () => new Date().toISOString().slice(0, 10);
+
+let view = "hoje";
+let sessao = null; // { tipo, series:{exId:[bool]}, bike:bool }
+
+function proximo() {
+  if (!S.feitos.length) return "push";
+  const ult = S.feitos[S.feitos.length - 1].tipo;
+  return ORDEM[(ORDEM.indexOf(ult) + 1) % 3];
+}
+function semanaDoPlano() {
+  if (!S.inicio) return 1;
+  return Math.floor((Date.now() - new Date(S.inicio)) / 6048e5) + 1;
+}
+const nSeries = id => Math.min(semanaDoPlano() <= 2 ? 2 : 3, EX[id].series || 3);
+
+function inicioSemana() {
+  const d = new Date(); d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() - d.getDay());
+  return d;
+}
+function feitosNaSemana() {
+  const ini = inicioSemana();
+  return S.feitos.filter(f => new Date(f.data + "T12:00") >= ini);
+}
+
+/* ---------- timer de descanso ---------- */
+let tRest = null, tEnd = 0;
+function descanso(seg) {
+  clearInterval(tRest);
+  tEnd = Date.now() + seg * 1000;
+  $("#timer").hidden = false;
+  const tick = () => {
+    const r = Math.max(0, Math.ceil((tEnd - Date.now()) / 1000));
+    $("#t-num").textContent = Math.floor(r / 60) + ":" + String(r % 60).padStart(2, "0");
+    if (r === 0) {
+      clearInterval(tRest);
+      if (navigator.vibrate) navigator.vibrate([300, 150, 300]);
+      setTimeout(() => ($("#timer").hidden = true), 2500);
+    }
+  };
+  tick(); tRest = setInterval(tick, 250);
+}
+$("#t-plus").onclick = () => (tEnd += 15000);
+$("#t-minus").onclick = () => (tEnd -= 15000);
+$("#t-skip").onclick = () => { clearInterval(tRest); $("#timer").hidden = true; };
+
+/* ---------- views ---------- */
+function render() {
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.v === view || (view === "treino" && b.dataset.v === "hoje")));
+  $("#tabs").style.display = view === "treino" ? "none" : "flex";
+  if (view === "hoje") vHoje();
+  else if (view === "treino") vTreino();
+  else if (view === "progresso") vProgresso();
+  else vDicas();
+  window.scrollTo(0, 0);
+}
+
+function vHoje() {
+  const tipo = proximo(), T = TREINOS[tipo];
+  const sem = feitosNaSemana();
+  const dias = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
+  const dow = new Date().getDay();
+  const semana = dias.map((d, i) => {
+    const fez = sem.find(f => new Date(f.data + "T12:00").getDay() === i);
+    return `<div class="${fez ? "done" : ""}"><span>${d}${i === dow ? " •" : ""}</span>${fez ? TREINOS[fez.tipo].nome : "-"}</div>`;
+  }).join("");
+  const adapt = semanaDoPlano() <= 2;
+  app.innerHTML = `
+    <h1>Oi, Nay</h1>
+    <p class="mute">semana ${semanaDoPlano()} do plano, ${adapt ? "adaptação: 2 séries com carga leve" : "3 séries por exercício"}</p>
+    <section class="hero" style="background:${T.cor}">
+      <small>treino de hoje</small>
+      <div class="big">${T.nome}</div>
+      <p>${T.sub}, cerca de 35 min + 10 min de bike</p>
+      <button class="btn" id="go">Começar treino</button>
+    </section>
+    <div class="pick">${ORDEM.map(o => `<button data-o="${o}">${TREINOS[o].nome}</button>`).join("")}</div>
+    <p class="small mute" style="margin:6px 0 18px">quer outro? toque acima para trocar</p>
+    <h2>Esta semana</h2>
+    <div class="week">${semana}</div>
+    <h2>No treino de hoje</h2>
+    <div class="list">${T.ex.map(id => `<div><span>${EX[id].nome}</span><span class="mute">${nSeries(id)}x${EX[id].reps.replace(" segundos","s")}</span></div>`).join("")}</div>`;
+  $("#go").onclick = () => iniciar(tipo);
+  app.querySelectorAll(".pick button").forEach(b => (b.onclick = () => iniciar(b.dataset.o)));
+}
+
+function iniciar(tipo) {
+  if (!S.inicio) { S.inicio = hoje(); save(); }
+  sessao = { tipo, series: {}, bike: false };
+  TREINOS[tipo].ex.forEach(id => (sessao.series[id] = Array(nSeries(id)).fill(false)));
+  view = "treino"; render();
+}
+
+function vTreino() {
+  const T = TREINOS[sessao.tipo];
+  const cards = T.ex.map(id => {
+    const e = EX[id];
+    return `
+    <article class="card" data-id="${id}">
+      <header><div><h2>${e.nome}</h2><span class="mute small">${e.musculo}</span></div></header>
+      <div class="demo"><img src="img/${e.img}_0.jpg" alt="${e.nome}, posição inicial"><img src="img/${e.img}_1.jpg" alt="${e.nome}, posição final"></div>
+      <div class="meta"><span>${nSeries(id)} séries</span><span>${e.reps}${/seg/.test(e.reps) ? "" : " reps"}</span><span>descanso ${e.descanso}s</span></div>
+      <div class="sets">${sessao.series[id].map((_, i) => `<button class="set" data-i="${i}">${i + 1}</button>`).join("")}</div>
+      <div class="load"><label for="c-${id}">Carga (kg)</label><input id="c-${id}" type="number" inputmode="decimal" step="0.5" min="0" value="${S.cargas[id] ?? ""}" placeholder="${e.ref ? "antes: " + e.ref : "0"}"></div>
+      <details><summary>Como fazer</summary><p style="margin-top:8px">${e.como}</p><ul>${e.dicas.map(d => `<li>${d}</li>`).join("")}</ul></details>
+      <details><summary>Erros comuns</summary><ul class="no">${e.erros.map(d => `<li>${d}</li>`).join("")}</ul></details>
+    </article>`;
+  }).join("");
+  app.innerHTML = `
+    <div class="top"><button class="back" id="back" aria-label="Voltar">‹</button><div><h1 style="margin:0">${T.nome}</h1><span class="mute small">${T.sub}</span></div></div>
+    <div class="bar"><i id="prog"></i></div>
+    <p class="small mute">Aqueça 5 min na bike leve antes de começar. Toque na série quando terminar, o descanso começa sozinho.</p>
+    ${cards}
+    <article class="card bike">
+      <h2>Bike, 10 minutos</h2>
+      <p class="mute small">ritmo em que dá pra falar frases curtas. 1 min mais forte, 2 min leve se quiser variar</p>
+      <div class="clock" id="bclock">10:00</div>
+      <button class="btn ghost" id="bgo">Iniciar bike</button>
+    </article>
+    <button class="btn ok" id="fim">Finalizar treino</button>`;
+  $("#back").onclick = () => { if (confirm("Sair do treino? O que você marcou será perdido.")) { sessao = null; $("#timer").hidden = true; view = "hoje"; render(); } };
+  app.querySelectorAll(".card[data-id]").forEach(c => {
+    const id = c.dataset.id;
+    c.querySelectorAll(".set").forEach(b => (b.onclick = () => {
+      const i = +b.dataset.i;
+      sessao.series[id][i] = !sessao.series[id][i];
+      b.classList.toggle("on", sessao.series[id][i]);
+      if (sessao.series[id][i]) {
+        const ultima = sessao.series[id].every(Boolean);
+        if (!ultima) descanso(EX[id].descanso);
+        c.classList.toggle("fin", ultima);
+      } else c.classList.remove("fin");
+      barra();
+    }));
+    c.querySelector(".load input").onchange = e => { S.cargas[id] = e.target.value; save(); };
+  });
+  let bt = null;
+  $("#bgo").onclick = () => {
+    if (bt) { clearInterval(bt); bt = null; $("#bgo").textContent = "Retomar bike"; return; }
+    $("#bgo").textContent = "Pausar";
+    let fim = Date.now() + (bt0 ?? 600) * 1000;
+    bt = setInterval(() => {
+      const r = Math.max(0, Math.ceil((fim - Date.now()) / 1000));
+      bt0 = r;
+      $("#bclock").textContent = Math.floor(r / 60) + ":" + String(r % 60).padStart(2, "0");
+      if (r === 0) { clearInterval(bt); bt = null; sessao.bike = true; $("#bgo").textContent = "Bike concluída"; if (navigator.vibrate) navigator.vibrate([400, 200, 400]); barra(); }
+    }, 250);
+  };
+  let bt0 = null;
+  $("#fim").onclick = () => {
+    S.feitos.push({ data: hoje(), tipo: sessao.tipo });
+    save(); sessao = null; $("#timer").hidden = true; view = "hoje"; render();
+  };
+  barra();
+}
+function barra() {
+  const tot = Object.values(sessao.series).flat();
+  const ok = tot.filter(Boolean).length;
+  $("#prog").style.width = (ok / tot.length) * 100 + "%";
+}
+
+function vProgresso() {
+  const pesos = S.pesos.slice().sort((a, b) => a.data.localeCompare(b.data));
+  const ult = pesos.length ? pesos[pesos.length - 1].kg : null;
+  const ini = pesos.length ? pesos[0].kg : null;
+  const perdido = ini != null ? (ini - ult).toFixed(1).replace(".", ",") : "0";
+  app.innerHTML = `
+    <h1>Progresso</h1>
+    <div class="stats">
+      <div class="stat"><b>${S.feitos.length}</b><span class="mute small">treinos feitos</span></div>
+      <div class="stat"><b>${ult != null ? String(ult).replace(".", ",") : "-"}</b><span class="mute small">kg agora</span></div>
+      <div class="stat"><b>${perdido}</b><span class="mute small">kg a menos</span></div>
+    </div>
+    <h2>Registrar peso</h2>
+    <div class="field"><input id="kg" type="number" inputmode="decimal" step="0.1" placeholder="ex: 69,5"><button id="add">Salvar</button></div>
+    <div class="chart">${grafico(pesos)}</div>
+    <p class="small mute">meta: ${S.meta} kg. pese-se 1 vez por semana, no mesmo dia e horário, para o número fazer sentido.</p>
+    <h2 style="margin-top:20px">Últimos treinos</h2>
+    <div class="list">${S.feitos.slice(-6).reverse().map(f => `<div><span>${TREINOS[f.tipo].nome}</span><span class="mute">${f.data.split("-").reverse().slice(0, 2).join("/")}</span></div>`).join("") || '<div><span class="mute">nenhum ainda, bora começar</span></div>'}</div>`;
+  $("#add").onclick = () => {
+    const v = parseFloat($("#kg").value.replace(",", "."));
+    if (!v || v < 30 || v > 250) return alert("Digite um peso válido.");
+    S.pesos = S.pesos.filter(p => p.data !== hoje());
+    S.pesos.push({ data: hoje(), kg: v }); save(); vProgresso();
+  };
+}
+function grafico(p) {
+  if (p.length < 2) return '<p class="mute small" style="text-align:center;padding:30px 0;margin:0">registre 2 pesos para ver o gráfico</p>';
+  const W = 340, H = 170, pad = 28;
+  const vals = p.map(x => x.kg).concat(S.meta);
+  const min = Math.min(...vals) - 1, max = Math.max(...vals) + 1;
+  const x = i => pad + (i / (p.length - 1)) * (W - pad * 2);
+  const y = v => pad + (1 - (v - min) / (max - min)) * (H - pad * 2);
+  const pts = p.map((d, i) => `${x(i)},${y(d.kg)}`).join(" ");
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Gráfico do peso">
+    <line x1="${pad}" x2="${W - pad}" y1="${y(S.meta)}" y2="${y(S.meta)}" stroke="#00a37a" stroke-dasharray="5 5"/>
+    <text x="${W - pad}" y="${y(S.meta) - 6}" text-anchor="end" font-size="11" fill="#00a37a">meta ${S.meta} kg</text>
+    <polyline points="${pts}" fill="none" stroke="#2f5bff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    ${p.map((d, i) => `<circle cx="${x(i)}" cy="${y(d.kg)}" r="4.5" fill="#2f5bff"/>`).join("")}
+    <text x="${x(0)}" y="${y(p[0].kg) - 10}" font-size="11" fill="#15171f">${p[0].kg}</text>
+    <text x="${x(p.length - 1)}" y="${y(p[p.length - 1].kg) - 10}" font-size="11" text-anchor="end" fill="#15171f">${p[p.length - 1].kg}</text>
+  </svg>`;
+}
+
+function vDicas() {
+  app.innerHTML = `<h1>Dicas</h1><p class="mute">para treinar com segurança sem personal</p>` +
+    DICAS.map(d => `<div class="dica"><h2>${d.t}</h2><p>${d.p}</p></div>`).join("");
+}
+
+document.querySelectorAll("#tabs button").forEach(b => (b.onclick = () => { view = b.dataset.v; render(); }));
+render();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+})();
