@@ -5,17 +5,14 @@ function mascote(t) {
   const rosto = (cy, dx = 0, olho = 0) => `<g transform="translate(${dx} 0)"><circle cx="49" cy="${cy}" r="6.5" fill="#fff"/><circle cx="71" cy="${cy}" r="6.5" fill="#fff"/><circle cx="${50.5 + olho}" cy="${cy + 1}" r="3.2" fill="${ink}"/><circle cx="${72.5 + olho}" cy="${cy + 1}" r="3.2" fill="${ink}"/><path d="M52 ${cy + 13} Q60 ${cy + 21} 68 ${cy + 13}" stroke="${ink}" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="40" cy="${cy + 10}" r="4.5" fill="#ff7a8a" opacity=".55"/><circle cx="80" cy="${cy + 10}" r="4.5" fill="#ff7a8a" opacity=".55"/></g>`;
   let s = "";
   if (t === "push") {
-    s = `<g transform="translate(-2 4)">
-    <path d="M72 70 Q90 52 76 34 M20 80 Q6 92 22 100" stroke="${m}" stroke-width="9" fill="none" stroke-linecap="round"/>
-    <circle cx="46" cy="76" r="31" fill="${m}"/>
-    <path d="M17 66 Q46 36 75 66" stroke="#ff4d4d" stroke-width="7" fill="none" stroke-linecap="round"/>
-    ${rosto(74, -13, 3)}
-    <rect x="54" y="20" width="44" height="7" rx="3.5" fill="#d5d8e2"/>
-    <circle cx="54" cy="24" r="12" fill="${ink}"/><circle cx="98" cy="24" r="12" fill="${ink}"/>
-    <circle cx="54" cy="24" r="4.5" fill="#d5d8e2"/><circle cx="98" cy="24" r="4.5" fill="#d5d8e2"/>
-    <circle cx="76" cy="28" r="6.5" fill="${m}"/>
-    <path d="M12 52 Q8 60 12 64 Q16 60 12 52Z" fill="#8ec5ff"/>
-    <ellipse cx="34" cy="109" rx="11" ry="5.5" fill="${ink}"/><ellipse cx="58" cy="109" rx="11" ry="5.5" fill="${ink}"/></g>`;
+    const halt = x => `<rect x="${x - 8}" y="48" width="16" height="8" rx="4" fill="${ink}"/><rect x="${x - 8}" y="68" width="16" height="8" rx="4" fill="${ink}"/><rect x="${x - 2.5}" y="54" width="5" height="16" rx="2" fill="#d5d8e2"/>`;
+    s = `<path d="M32 74 Q24 70 18 63 M88 74 Q96 70 102 63" stroke="${m}" stroke-width="9" fill="none" stroke-linecap="round"/>
+    <circle cx="60" cy="72" r="31" fill="${m}"/>
+    <path d="M31 62 Q60 32 89 62" stroke="#ff4d4d" stroke-width="7" fill="none" stroke-linecap="round"/>
+    ${rosto(70)}
+    ${halt(16)}${halt(104)}
+    <path d="M96 30 Q91 38 96 43 Q101 38 96 30Z" fill="#8ec5ff"/>
+    <ellipse cx="48" cy="107" rx="11" ry="5.5" fill="${ink}"/><ellipse cx="72" cy="107" rx="11" ry="5.5" fill="${ink}"/>`;
   } else if (t === "pull") {
     s = `<rect x="6" y="9" width="108" height="7" rx="3.5" fill="${ink}"/>
     <path d="M40 74 Q28 44 36 14 M80 74 Q92 44 84 14" stroke="${m}" stroke-width="10" fill="none" stroke-linecap="round"/>
