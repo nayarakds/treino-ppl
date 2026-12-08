@@ -76,6 +76,12 @@ function render() {
   window.scrollTo(0, 0);
 }
 
+const TITULOS = ["oi, nay! bora?", "hoje é dia de se mexer", "nay, o treino te espera", "um treino de cada vez", "separa a água e bora", "você veio, já é metade", "dia de colar sticker", "nay no comando", "pouco ou muito, o que vale é vir", "hoje tem treino, nay", "bora fazer o corpo sorrir", "sem pressa, mas com vontade"];
+function tituloDoDia() {
+  const d = new Date();
+  return TITULOS[Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5) % TITULOS.length];
+}
+
 function vHoje() {
   const tipo = escolhido || proximo(), T = TREINOS[tipo];
   const sem = feitosNaSemana();
@@ -94,7 +100,7 @@ function vHoje() {
     : n < 3 ? `${n} de 3 treinos, falta pouco`
     : "semana completa, todos os stickers colados!";
   app.innerHTML = `
-    <h1>Nay</h1>
+    <h1>${tituloDoDia()}</h1>
     <p class="mute">semana ${semanaDoPlano()} do plano, 3 séries por exercício</p>
     <section class="hero" style="background:${T.cor}">
       <div class="masc">${mascote(tipo)}</div>
