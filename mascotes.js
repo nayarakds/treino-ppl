@@ -11,7 +11,6 @@ function mascote(t) {
     <path d="M31 62 Q60 32 89 62" stroke="#ff4d4d" stroke-width="7" fill="none" stroke-linecap="round"/>
     ${rosto(70)}
     ${halt(16)}${halt(104)}
-    <path d="M96 30 Q91 38 96 43 Q101 38 96 30Z" fill="#8ec5ff"/>
     <ellipse cx="48" cy="107" rx="11" ry="5.5" fill="${ink}"/><ellipse cx="72" cy="107" rx="11" ry="5.5" fill="${ink}"/>`;
   } else if (t === "pull") {
     s = `<rect x="6" y="9" width="108" height="7" rx="3.5" fill="${ink}"/>
