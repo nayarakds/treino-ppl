@@ -27,8 +27,8 @@ function mascote(t) {
     <path d="M48 88 L34 106 M72 88 L90 100" stroke="${m}" stroke-width="12" fill="none" stroke-linecap="round"/>
     <ellipse cx="30" cy="110" rx="12" ry="6" fill="#fff" stroke="${ink}" stroke-width="3"/><ellipse cx="96" cy="103" rx="12" ry="6" fill="#fff" stroke="${ink}" stroke-width="3"/>
     <circle cx="60" cy="58" r="32" fill="${m}"/>${rosto(54)}
-    <path d="M28 54 Q60 12 92 54" stroke="${ink}" stroke-width="6" fill="none" stroke-linecap="round"/>
-    <rect x="22" y="50" width="12" height="22" rx="6" fill="${ink}"/><rect x="86" y="50" width="12" height="22" rx="6" fill="${ink}"/>
+    <path d="M24 58 A36 40 0 0 1 96 58" stroke="${ink}" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <rect x="17" y="47" width="14" height="24" rx="7" fill="${ink}"/><rect x="89" y="47" width="14" height="24" rx="7" fill="${ink}"/>
     <path d="M104 26 C90 16 96 4 104 12 C112 4 118 16 104 26Z" fill="#ff4d6d"/>`;
   } else {
     s = `<path d="M30 60 Q14 68 28 82 M90 60 Q106 68 92 82" stroke="${m}" stroke-width="10" fill="none" stroke-linecap="round"/>
