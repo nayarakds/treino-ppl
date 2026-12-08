@@ -5,14 +5,17 @@ function mascote(t) {
   const rosto = (cy, dx = 0, olho = 0) => `<g transform="translate(${dx} 0)"><circle cx="49" cy="${cy}" r="6.5" fill="#fff"/><circle cx="71" cy="${cy}" r="6.5" fill="#fff"/><circle cx="${50.5 + olho}" cy="${cy + 1}" r="3.2" fill="${ink}"/><circle cx="${72.5 + olho}" cy="${cy + 1}" r="3.2" fill="${ink}"/><path d="M52 ${cy + 13} Q60 ${cy + 21} 68 ${cy + 13}" stroke="${ink}" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="40" cy="${cy + 10}" r="4.5" fill="#ff7a8a" opacity=".55"/><circle cx="80" cy="${cy + 10}" r="4.5" fill="#ff7a8a" opacity=".55"/></g>`;
   let s = "";
   if (t === "push") {
-    s = `<g transform="translate(-8 0)"><rect x="86" y="72" width="18" height="7" rx="3.5" fill="#d5d8e2"/><rect x="79" y="58" width="9" height="35" rx="4" fill="${ink}"/><rect x="102" y="58" width="9" height="35" rx="4" fill="${ink}"/>
-    <path d="M72 70 L94 73 M72 82 L94 78" stroke="${m}" stroke-width="10" fill="none" stroke-linecap="round"/>
+    s = `<g transform="translate(-2 4)">
+    <path d="M72 70 Q90 52 76 34 M20 80 Q6 92 22 100" stroke="${m}" stroke-width="9" fill="none" stroke-linecap="round"/>
     <circle cx="46" cy="76" r="31" fill="${m}"/>
     <path d="M17 66 Q46 36 75 66" stroke="#ff4d4d" stroke-width="7" fill="none" stroke-linecap="round"/>
     ${rosto(74, -13, 3)}
+    <rect x="54" y="20" width="44" height="7" rx="3.5" fill="#d5d8e2"/>
+    <circle cx="54" cy="24" r="12" fill="${ink}"/><circle cx="98" cy="24" r="12" fill="${ink}"/>
+    <circle cx="54" cy="24" r="4.5" fill="#d5d8e2"/><circle cx="98" cy="24" r="4.5" fill="#d5d8e2"/>
+    <circle cx="76" cy="28" r="6.5" fill="${m}"/>
     <path d="M12 52 Q8 60 12 64 Q16 60 12 52Z" fill="#8ec5ff"/>
-    <ellipse cx="34" cy="109" rx="11" ry="5.5" fill="${ink}"/><ellipse cx="58" cy="109" rx="11" ry="5.5" fill="${ink}"/>
-    <path d="M70 108 H80 M64 114 H76" stroke="${ink}" stroke-width="3" stroke-linecap="round" opacity=".35"/></g>`;
+    <ellipse cx="34" cy="109" rx="11" ry="5.5" fill="${ink}"/><ellipse cx="58" cy="109" rx="11" ry="5.5" fill="${ink}"/></g>`;
   } else if (t === "pull") {
     s = `<rect x="6" y="9" width="108" height="7" rx="3.5" fill="${ink}"/>
     <path d="M40 74 Q28 44 36 14 M80 74 Q92 44 84 14" stroke="${m}" stroke-width="10" fill="none" stroke-linecap="round"/>

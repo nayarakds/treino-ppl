@@ -1,4 +1,4 @@
-const V = "treino-v11";
+const V = "treino-v12";
 const FILES = ["./", "index.html", "styles.css", "app.js", "data.js", "mascotes.js", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(V).then(async c => {
