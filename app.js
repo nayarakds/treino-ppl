@@ -14,6 +14,7 @@ const save = () => localStorage.setItem(KEY, JSON.stringify(S));
 const hoje = () => new Date().toISOString().slice(0, 10);
 
 let view = "hoje";
+let tDur = null;
 let sessao = null; // { tipo, series:{exId:[bool]}, bike:bool }
 
 function proximo() {
@@ -100,7 +101,7 @@ function vHoje() {
 
 function iniciar(tipo) {
   if (!S.inicio) { S.inicio = hoje(); save(); }
-  sessao = { tipo, series: {}, bike: false };
+  sessao = { tipo, series: {}, bike: false, t0: Date.now() };
   TREINOS[tipo].ex.forEach(id => (sessao.series[id] = Array(nSeries(id)).fill(false)));
   view = "treino"; render();
 }
@@ -121,7 +122,7 @@ function vTreino() {
     </article>`;
   }).join("");
   app.innerHTML = `
-    <div class="top"><button class="back" id="back" aria-label="Voltar">‹</button><div><h1 style="margin:0">${T.nome}</h1><span class="mute small">${T.sub}</span></div></div>
+    <div class="top"><button class="back" id="back" aria-label="Voltar">‹</button><div><h1 style="margin:0">${T.nome}</h1><span class="mute small">${T.sub}</span></div><div class="dur" aria-label="Tempo de treino"><small>tempo</small><b id="dur">0:00</b></div></div>
     <div class="bar"><i id="prog"></i></div>
     <p class="small mute">Aqueça 5 min na bike leve antes de começar. Toque na série quando terminar, o descanso começa sozinho.</p>
     ${cards}
@@ -132,7 +133,13 @@ function vTreino() {
       <button class="btn ghost" id="bgo">Iniciar bike</button>
     </article>
     <button class="btn ok" id="fim">Finalizar treino</button>`;
-  $("#back").onclick = () => { if (confirm("Sair do treino? O que você marcou será perdido.")) { sessao = null; $("#timer").hidden = true; view = "hoje"; render(); } };
+  clearInterval(tDur);
+  const pinta = () => {
+    const s = Math.floor((Date.now() - sessao.t0) / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60;
+    $("#dur").textContent = (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(s % 60).padStart(2, "0");
+  };
+  pinta(); tDur = setInterval(pinta, 1000);
+  $("#back").onclick = () => { if (confirm("Sair do treino? O que você marcou será perdido.")) { clearInterval(tDur); sessao = null; $("#timer").hidden = true; view = "hoje"; render(); } };
   app.querySelectorAll(".card[data-id]").forEach(c => {
     const id = c.dataset.id;
     c.querySelectorAll(".set").forEach(b => (b.onclick = () => {
@@ -162,8 +169,8 @@ function vTreino() {
   };
   let bt0 = null;
   $("#fim").onclick = () => {
-    S.feitos.push({ data: hoje(), tipo: sessao.tipo });
-    save(); sessao = null; $("#timer").hidden = true; view = "hoje"; render();
+    S.feitos.push({ data: hoje(), tipo: sessao.tipo, min: Math.round((Date.now() - sessao.t0) / 60000) });
+    clearInterval(tDur); save(); sessao = null; $("#timer").hidden = true; view = "hoje"; render();
   };
   barra();
 }
