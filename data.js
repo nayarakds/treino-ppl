@@ -237,6 +237,7 @@ const EX = {
 const TREINOS = {
   push: { nome: "Push", sub: "peito, ombro e tríceps", cor: "#2f5bff", ex: ["supino", "desenvolvimento", "lateral", "trBanco", "trTesta", "abdSolo"], exB: ["supinoInc", "desenvMaq", "lateral", "trPolia", "peckDeck", "abdPolia"] },
   pull: { nome: "Pull", sub: "costas e bíceps", cor: "#00a37a", ex: ["puxada", "remada", "crucifixoInv", "rosca", "martelo", "abdMaq"], exB: ["puxadaTri", "remadaMaq", "crucifixoInv", "roscaPolia", "martPolia", "abdInfra"] },
+  cardio: { nome: "Cardio", sub: "bike, esteira ou elíptico", cor: "#7a4dff", ex: [] },
   legs: { nome: "Legs", sub: "pernas e glúteo", cor: "#ff6a3d", ex: ["agacho", "legpress", "stiff", "extensora", "abducao", "panturrilha", "prancha"], exB: ["smith", "legpress", "flexora", "extensora", "pelvica", "panturrilhaSent", "abdMaq"] }
 };
 

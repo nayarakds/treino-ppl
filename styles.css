@@ -109,7 +109,7 @@ details li{margin-bottom:4px}
 .hero .tempo{display:block;margin-top:14px;font-size:13px;opacity:.9;font-weight:600}
 @keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-6px) rotate(2deg)}}
 @media (prefers-reduced-motion:reduce){.hero .masc{animation:none}}
-.pick button{display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 6px}
+.pick button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 4px;font-size:14px}
 .mini{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none}
 .mini svg{width:86%}
 .cartela{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px 8px}
@@ -121,3 +121,6 @@ details li{margin-bottom:4px}
 .stk.vazio{background:transparent;border:2px dashed var(--line);box-shadow:none;transform:none}
 .stk.vazio.hoje{border-color:var(--ink)}
 .pick button.sel{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.opts{display:flex;gap:8px;flex-wrap:wrap}
+.opt{flex:1;min-width:70px;padding:14px 8px;border-radius:14px;background:var(--card);border:2px solid var(--line);font-weight:700}
+.opt.on{background:var(--ink);border-color:var(--ink);color:#fff}

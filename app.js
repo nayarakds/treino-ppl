@@ -3,6 +3,7 @@ const $ = (s, el = document) => el.querySelector(s);
 const app = $("#app");
 const KEY = "treino-ppl-v1";
 const ORDEM = ["push", "pull", "legs"];
+const OPCOES = ["push", "pull", "legs", "cardio"];
 const DIAS = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
 
 const load = () => {
@@ -19,8 +20,8 @@ let escolhido = null; // treino escolhido na home (null = o da vez)
 let sessao = null; // { tipo, series:{exId:[bool]}, bike:bool }
 
 function proximo() {
-  if (!S.feitos.length) return "push";
-  const ult = S.feitos[S.feitos.length - 1].tipo;
+  const ult = (S.feitos.filter(f => f.tipo !== "cardio").pop() || {}).tipo;
+  if (!ult) return "push";
   return ORDEM[(ORDEM.indexOf(ult) + 1) % 3];
 }
 // alterna a versão do treino (A/B) a cada vez que o mesmo treino é feito
@@ -66,9 +67,10 @@ $("#t-skip").onclick = () => { clearInterval(tRest); $("#timer").hidden = true; 
 /* ---------- views ---------- */
 function render() {
   document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.v === view || (view === "treino" && b.dataset.v === "hoje")));
-  $("#tabs").style.display = view === "treino" ? "none" : "flex";
+  $("#tabs").style.display = view === "treino" || view === "cardio" ? "none" : "flex";
   if (view === "hoje") vHoje();
   else if (view === "treino") vTreino();
+  else if (view === "cardio") vCardio();
   else if (view === "progresso") vProgresso();
   else vDicas();
   window.scrollTo(0, 0);
@@ -82,13 +84,14 @@ function vHoje() {
   const oi = h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
   const rot = [-6, 5, -3, 7, -5, 4, -7];
   const cartela = DIAS.map((d, i) => {
-    const fez = sem.find(f => new Date(f.data + "T12:00").getDay() === i);
+    const doDia = sem.filter(f => new Date(f.data + "T12:00").getDay() === i);
+    const fez = doDia.find(f => f.tipo !== "cardio") || doDia[0];
     const miolo = fez
       ? `<span class="stk" style="--c:${TREINOS[fez.tipo].cor};--r:${rot[i]}deg">${mascote(fez.tipo)}</span>`
       : `<span class="stk vazio${i === dow ? " hoje" : ""}"></span>`;
     return `<div class="slot"><span class="d${i === dow ? " hj" : ""}">${d}</span>${miolo}</div>`;
   }).join("");
-  const n = sem.length;
+  const n = sem.filter(f => f.tipo !== "cardio").length;
   const msg = n === 0 ? "nenhum sticker ainda, o primeiro é o mais fácil de ganhar"
     : n < 3 ? `${n} de 3 treinos, falta pouco`
     : "semana completa, todos os stickers colados!";
@@ -98,22 +101,80 @@ function vHoje() {
     <section class="hero" style="background:${T.cor}">
       <div class="masc">${mascote(tipo)}</div>
       <div class="txt">
-        <small>treino de hoje</small>
+        <small>${tipo === "cardio" ? "hoje" : "treino de hoje"}</small>
         <div class="big">${T.nome}</div>
         <p class="frase">${fraseDoDia(tipo)}</p>
-        <button class="btn" id="go">Bora treinar</button>
+        <button class="btn" id="go">${tipo === "cardio" ? "Bora de cardio" : "Bora treinar"}</button>
       </div>
-      <span class="tempo">${T.sub} · uns 35 min + bike</span>
+      <span class="tempo">${T.sub}${tipo === "cardio" ? "" : " · uns 35 min + bike"}</span>
     </section>
-    <p class="small mute" style="margin:0 0 8px">${tipo === proximo() ? "quer outro treino hoje?" : "treino trocado, toque em Bora treinar quando quiser"}</p>
-    <div class="pick">${ORDEM.map(o => `<button data-o="${o}" class="${o === tipo ? "sel" : ""}"><span class="mini" style="background:${TREINOS[o].cor}">${mascote(o)}</span>${TREINOS[o].nome}</button>`).join("")}</div>
+    <p class="small mute" style="margin:0 0 8px">${tipo === proximo() ? "quer outro treino hoje?" : "trocado, é só tocar no botão grande quando quiser"}</p>
+    <div class="pick">${OPCOES.map(o => `<button data-o="${o}" class="${o === tipo ? "sel" : ""}"><span class="mini" style="background:${TREINOS[o].cor}">${mascote(o)}</span>${TREINOS[o].nome}</button>`).join("")}</div>
     <h2 style="margin-top:22px">Sua semana</h2>
     <div class="cartela">${cartela}</div>
     <p class="small mute" style="margin:8px 0 22px">${msg}</p>
-    <h2>No treino de hoje</h2>
-    <div class="list">${listaEx(tipo).map(id => `<div><span>${EX[id].nome}</span><span class="mute">${nSeries(id)}x${EX[id].reps.replace(" segundos","s")}</span></div>`).join("")}</div>`;
-  $("#go").onclick = () => iniciar(tipo);
+    <h2>${tipo === "cardio" ? "Aparelhos" : "No treino de hoje"}</h2>
+    <div class="list">${tipo === "cardio" ? Object.values(MAQ).map(x => `<div><span>${x.n}</span><span class="mute">${x.curto}</span></div>`).join("") : listaEx(tipo).map(id => `<div><span>${EX[id].nome}</span><span class="mute">${nSeries(id)}x${EX[id].reps.replace(" segundos","s")}</span></div>`).join("")}</div>`;
+  $("#go").onclick = () => (tipo === "cardio" ? iniciarCardio() : iniciar(tipo));
   app.querySelectorAll(".pick button").forEach(b => (b.onclick = () => { escolhido = b.dataset.o; vHoje(); }));
+}
+
+const MAQ = {
+  bike: { n: "Bike", curto: "pedalar", dica: "Ajuste o banco: com o pedal embaixo, o joelho fica levemente dobrado. Costas retas, ombros relaxados. Ritmo em que dá pra falar frases curtas. Se quiser variar: 1 min mais forte, 2 min leve." },
+  esteira: { n: "Esteira", curto: "caminhar ou correr", dica: "Comece com 3 a 5 min de caminhada leve. Dá pra usar inclinação e caminhar rápido, sem precisar correr. Olhe para frente e evite se apoiar o tempo todo no corrimão. Termine com 2 min mais leve." },
+  eliptico: { n: "Elíptico", curto: "pernas e braços juntos", dica: "Pés inteiros nos pedais, joelhos levemente dobrados. Empurre e puxe as alças junto com as pernas. Postura ereta, sem se apoiar na tela. Dá pra inverter o sentido no meio pra variar." }
+};
+let cd = null;
+const fmt = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+function iniciarCardio() {
+  escolhido = null;
+  cd = { maq: "bike", dur: 20, resta: 20 * 60, fim: 0, rodando: false, t: null };
+  view = "cardio"; render();
+}
+function vCardio() {
+  const T = TREINOS.cardio;
+  const gasto = () => cd.dur * 60 - cd.resta;
+  const travado = () => cd.rodando || gasto() > 0;
+  app.innerHTML = `
+    <div class="top"><button class="back" id="back" aria-label="Voltar">‹</button><div><h1 style="margin:0">Cardio</h1><span class="mute small">escolha o aparelho e o tempo</span></div></div>
+    <h2>Aparelho</h2>
+    <div class="opts" id="maqs">${Object.entries(MAQ).map(([k, x]) => `<button class="opt" data-m="${k}">${x.n}</button>`).join("")}</div>
+    <h2 style="margin-top:18px">Tempo</h2>
+    <div class="opts" id="durs">${[15, 20, 30, 45].map(x => `<button class="opt" data-d="${x}">${x} min</button>`).join("")}</div>
+    <article class="card bike" style="margin-top:18px">
+      <div class="clock" id="cclock">${fmt(cd.resta)}</div>
+      <button class="btn" id="cgo" style="background:${T.cor}">Iniciar</button>
+    </article>
+    <div class="dica"><h2 id="cnome"></h2><p id="cdica"></p></div>
+    <button class="btn ok" id="cfim">Finalizar cardio</button>`;
+  const pinta = () => {
+    app.querySelectorAll("[data-m]").forEach(b => b.classList.toggle("on", b.dataset.m === cd.maq));
+    app.querySelectorAll("[data-d]").forEach(b => b.classList.toggle("on", +b.dataset.d === cd.dur));
+    $("#cnome").textContent = MAQ[cd.maq].n;
+    $("#cdica").textContent = MAQ[cd.maq].dica;
+    $("#cclock").textContent = fmt(cd.resta);
+  };
+  app.querySelectorAll("[data-m]").forEach(b => (b.onclick = () => { cd.maq = b.dataset.m; pinta(); }));
+  app.querySelectorAll("[data-d]").forEach(b => (b.onclick = () => { if (travado()) return; cd.dur = +b.dataset.d; cd.resta = cd.dur * 60; pinta(); }));
+  $("#cgo").onclick = () => {
+    if (cd.rodando) { clearInterval(cd.t); cd.rodando = false; $("#cgo").textContent = "Retomar"; return; }
+    if (cd.resta === 0) return;
+    cd.rodando = true; cd.fim = Date.now() + cd.resta * 1000; $("#cgo").textContent = "Pausar";
+    cd.t = setInterval(() => {
+      cd.resta = Math.max(0, Math.ceil((cd.fim - Date.now()) / 1000));
+      $("#cclock").textContent = fmt(cd.resta);
+      if (cd.resta === 0) { clearInterval(cd.t); cd.rodando = false; $("#cgo").textContent = "Concluído"; if (navigator.vibrate) navigator.vibrate([400, 200, 400]); }
+    }, 250);
+  };
+  $("#back").onclick = () => { if (!travado() || confirm("Sair do cardio? O tempo será perdido.")) { clearInterval(cd.t); cd = null; view = "hoje"; render(); } };
+  $("#cfim").onclick = () => {
+    const min = Math.round(gasto() / 60);
+    if (min < 1 && !confirm("Você ainda não pedalou nem 1 minuto. Finalizar mesmo assim?")) return;
+    clearInterval(cd.t);
+    S.feitos.push({ data: hoje(), tipo: "cardio", maq: cd.maq, min });
+    save(); cd = null; view = "hoje"; render();
+  };
+  pinta();
 }
 
 function iniciar(tipo) {
