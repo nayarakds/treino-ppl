@@ -1,4 +1,4 @@
-const V = "treino-v18";
+const V = "treino-v20";
 const FILES = ["./", "index.html", "styles.css", "app.js", "data.js", "mascotes.js", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(V).then(async c => {
@@ -19,5 +19,5 @@ self.addEventListener("fetch", e => {
     const copia = r.clone();
     caches.open(V).then(c => c.put(e.request, copia));
     return r;
-  }).catch(() => caches.match(e.request)));
+  }).catch(() => caches.match(e.request, { ignoreSearch: true })));
 });
