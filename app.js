@@ -80,8 +80,6 @@ function vHoje() {
   const tipo = escolhido || proximo(), T = TREINOS[tipo];
   const sem = feitosNaSemana();
   const dow = new Date().getDay();
-  const h = new Date().getHours();
-  const oi = h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
   const rot = [-6, 5, -3, 7, -5, 4, -7];
   const cartela = DIAS.map((d, i) => {
     const doDia = sem.filter(f => new Date(f.data + "T12:00").getDay() === i);
@@ -96,8 +94,8 @@ function vHoje() {
     : n < 3 ? `${n} de 3 treinos, falta pouco`
     : "semana completa, todos os stickers colados!";
   app.innerHTML = `
-    <h1>${oi}, Nay</h1>
-    <p class="mute">semana ${semanaDoPlano()} do plano, 3 séries por exercício. nas primeiras semanas, vá com carga leve</p>
+    <h1>Nay</h1>
+    <p class="mute">semana ${semanaDoPlano()} do plano, 3 séries por exercício</p>
     <section class="hero" style="background:${T.cor}">
       <div class="masc">${mascote(tipo)}</div>
       <div class="txt">
