@@ -1,9 +1,9 @@
-const V = "treino-v5";
-const FILES = ["./", "index.html", "styles.css", "app.js", "data.js", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png"];
+const V = "treino-v7";
+const FILES = ["./", "index.html", "styles.css", "app.js", "data.js", "mascotes.js", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(V).then(async c => {
     await c.addAll(FILES);
-    const ex = await (await fetch("data.js", { cache: "no-store" })).text();
+    const ex = await (await fetch("data.js", "mascotes.js", { cache: "no-store" })).text();
     const imgs = [...new Set([...ex.matchAll(/img: "([^"]+)"/g)].map(m => m[1]))];
     await c.addAll(imgs.flatMap(i => [`img/${i}_0.jpg`, `img/${i}_1.jpg`]));
   }));

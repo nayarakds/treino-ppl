@@ -98,3 +98,25 @@ details li{margin-bottom:4px}
 .dica{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:12px}
 .dica h2{font-size:17px}
 .dica p{margin:0}
+
+/* home nova */
+.hero{padding:22px 20px 16px;overflow:hidden}
+.hero .txt{position:relative;z-index:1;max-width:60%}
+.hero .big{font-size:52px}
+.hero .frase{font-size:15px;line-height:1.35;margin:6px 0 16px}
+.hero .masc{position:absolute;right:-8px;top:14px;width:46%;max-width:190px;animation:bob 3.2s ease-in-out infinite}
+.hero .masc svg{width:100%;display:block}
+.hero .tempo{display:block;margin-top:14px;font-size:13px;opacity:.9;font-weight:600}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-6px) rotate(2deg)}}
+@media (prefers-reduced-motion:reduce){.hero .masc{animation:none}}
+.pick button{display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 6px}
+.mini{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none}
+.mini svg{width:86%}
+.cartela{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px 8px}
+.slot{flex:1;text-align:center;min-width:0}
+.slot .d{display:block;font-size:12px;color:var(--mute);margin-bottom:6px}
+.slot .d.hj{color:var(--ink);font-weight:800}
+.stk{display:grid;place-items:center;aspect-ratio:1;border-radius:50%;background:var(--c);transform:rotate(var(--r));box-shadow:0 0 0 3px #fff,0 0 0 4px var(--line)}
+.stk svg{width:82%}
+.stk.vazio{background:transparent;border:2px dashed var(--line);box-shadow:none;transform:none}
+.stk.vazio.hoje{border-color:var(--ink)}

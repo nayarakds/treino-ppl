@@ -1,5 +1,5 @@
 // exercícios e treinos. imagens do banco aberto free-exercise-db (domínio público)
-// series: máximo de séries do exercício (o app usa 2 nas 2 primeiras semanas)
+// series: máximo de séries do exercício
 const EX = {
   supino: {
     nome: "Supino (máquina ou banco)", img: "Machine_Bench_Press", musculo: "Peito", series: 3,
@@ -30,7 +30,7 @@ const EX = {
     erros: ["Descer fundo demais e forçar o ombro", "Abrir os cotovelos pros lados", "Afastar o bumbum do banco"]
   },
   trTesta: {
-    nome: "Tríceps testa", img: "Lying_Triceps_Press", musculo: "Tríceps", series: 2,
+    nome: "Tríceps testa", img: "Lying_Triceps_Press", musculo: "Tríceps", series: 3,
     reps: "12", descanso: 45,
     como: "Deitada no banco com a barra W ou halteres acima do peito. Dobre só os cotovelos levando o peso em direção à testa e estique de volta.",
     dicas: ["Cotovelos apontando pro teto e parados", "Carga leve, é um exercício de controle", "Desça devagar, sem bater na cabeça"],
@@ -72,7 +72,7 @@ const EX = {
     erros: ["Usar impulso das costas", "Soltar o peso na descida", "Mexer os cotovelos pra frente"]
   },
   martelo: {
-    nome: "Rosca martelo", img: "Hammer_Curls", musculo: "Bíceps e antebraço", series: 2,
+    nome: "Rosca martelo", img: "Hammer_Curls", musculo: "Bíceps e antebraço", series: 3,
     reps: "12", descanso: 45,
     como: "Em pé, halteres com as palmas viradas uma para a outra (pegada de martelo). Suba os halteres dobrando os cotovelos e desça devagar.",
     dicas: ["Cotovelos parados ao lado do corpo", "Punhos retos", "Controle a descida"],

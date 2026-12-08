@@ -26,7 +26,7 @@ function semanaDoPlano() {
   if (!S.inicio) return 1;
   return Math.floor((Date.now() - new Date(S.inicio)) / 6048e5) + 1;
 }
-const nSeries = id => Math.min(semanaDoPlano() <= 2 ? 2 : 3, EX[id].series || 3);
+const nSeries = id => EX[id].series || 3;
 
 function inicioSemana() {
   const d = new Date(); d.setHours(0, 0, 0, 0);
@@ -73,26 +73,39 @@ function render() {
 function vHoje() {
   const tipo = proximo(), T = TREINOS[tipo];
   const sem = feitosNaSemana();
-  const dias = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
   const dow = new Date().getDay();
-  const semana = dias.map((d, i) => {
+  const h = new Date().getHours();
+  const oi = h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
+  const rot = [-6, 5, -3, 7, -5, 4, -7];
+  const cartela = DIAS.map((d, i) => {
     const fez = sem.find(f => new Date(f.data + "T12:00").getDay() === i);
-    return `<div class="${fez ? "done" : ""}"><span>${d}${i === dow ? " •" : ""}</span>${fez ? TREINOS[fez.tipo].nome : "-"}</div>`;
+    const miolo = fez
+      ? `<span class="stk" style="--c:${TREINOS[fez.tipo].cor};--r:${rot[i]}deg">${mascote(fez.tipo)}</span>`
+      : `<span class="stk vazio${i === dow ? " hoje" : ""}"></span>`;
+    return `<div class="slot"><span class="d${i === dow ? " hj" : ""}">${d}</span>${miolo}</div>`;
   }).join("");
-  const adapt = semanaDoPlano() <= 2;
+  const n = sem.length;
+  const msg = n === 0 ? "nenhum sticker ainda, o primeiro é o mais fácil de ganhar"
+    : n < 3 ? `${n} de 3 treinos, falta pouco`
+    : "semana completa, todos os stickers colados!";
   app.innerHTML = `
-    <h1>Oi, Nay</h1>
-    <p class="mute">semana ${semanaDoPlano()} do plano, ${adapt ? "adaptação: 2 séries com carga leve" : "3 séries por exercício"}</p>
+    <h1>${oi}, Nay</h1>
+    <p class="mute">semana ${semanaDoPlano()} do plano, 3 séries por exercício. nas primeiras semanas, vá com carga leve</p>
     <section class="hero" style="background:${T.cor}">
-      <small>treino de hoje</small>
-      <div class="big">${T.nome}</div>
-      <p>${T.sub}, cerca de 35 min + 10 min de bike</p>
-      <button class="btn" id="go">Começar treino</button>
+      <div class="masc">${mascote(tipo)}</div>
+      <div class="txt">
+        <small>treino de hoje</small>
+        <div class="big">${T.nome}</div>
+        <p class="frase">${fraseDoDia(tipo)}</p>
+        <button class="btn" id="go">Bora treinar</button>
+      </div>
+      <span class="tempo">${T.sub} · uns 35 min + bike</span>
     </section>
-    <div class="pick">${ORDEM.map(o => `<button data-o="${o}">${TREINOS[o].nome}</button>`).join("")}</div>
-    <p class="small mute" style="margin:6px 0 18px">quer outro? toque acima para trocar</p>
-    <h2>Esta semana</h2>
-    <div class="week">${semana}</div>
+    <p class="small mute" style="margin:0 0 8px">quer outro treino hoje?</p>
+    <div class="pick">${ORDEM.map(o => `<button data-o="${o}"><span class="mini" style="background:${TREINOS[o].cor}">${mascote(o)}</span>${TREINOS[o].nome}</button>`).join("")}</div>
+    <h2 style="margin-top:22px">Sua semana</h2>
+    <div class="cartela">${cartela}</div>
+    <p class="small mute" style="margin:8px 0 22px">${msg}</p>
     <h2>No treino de hoje</h2>
     <div class="list">${T.ex.map(id => `<div><span>${EX[id].nome}</span><span class="mute">${nSeries(id)}x${EX[id].reps.replace(" segundos","s")}</span></div>`).join("")}</div>`;
   $("#go").onclick = () => iniciar(tipo);
