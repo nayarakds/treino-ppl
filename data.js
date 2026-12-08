@@ -133,13 +133,111 @@ const EX = {
     como: "Apoiada nos antebraços e pontas dos pés, corpo em linha reta da cabeça aos calcanhares. Aperte barriga e glúteo e respire normalmente. Se estiver difícil, apoie os joelhos.",
     dicas: ["Cotovelos embaixo dos ombros", "Olhar para o chão, pescoço relaxado", "Pare quando o quadril começar a cair"],
     erros: ["Quadril caído ou muito alto", "Prender a respiração", "Ombros encolhidos"]
+  },
+  supinoInc: {
+    nome: "Supino inclinado na máquina", img: "Leverage_Incline_Chest_Press", musculo: "Peito (parte de cima)", series: 3,
+    reps: "10-12", descanso: 60,
+    como: "Ajuste o banco para as pegadas ficarem na altura da parte alta do peito. Empurre para cima e para frente até quase esticar os braços e volte devagar.",
+    dicas: ["Costas coladas no encosto", "Ombros longe das orelhas", "Controle a volta, 2 a 3 segundos"],
+    erros: ["Travar os cotovelos", "Tirar as costas do encosto", "Deixar o peso cair na volta"]
+  },
+  desenvMaq: {
+    nome: "Desenvolvimento na máquina", img: "Leverage_Shoulder_Press", musculo: "Ombros", series: 3,
+    reps: "10-12", descanso: 60,
+    como: "Sentada com as costas apoiadas, pegadas na altura dos ombros. Empurre para cima sem travar os cotovelos e desça com controle.",
+    dicas: ["A máquina guia o movimento, ótima pra quem está retomando", "Abdômen firme, sem arquear a lombar", "Comece com carga leve"],
+    erros: ["Arquear as costas", "Encolher os ombros", "Descer rápido demais"]
+  },
+  trPolia: {
+    nome: "Tríceps na polia (corda)", img: "Triceps_Pushdown_-_Rope_Attachment", musculo: "Tríceps", series: 3,
+    reps: "12-15", descanso: 45,
+    como: "Em pé de frente para a polia alta, cotovelos colados ao corpo. Empurre a corda para baixo até esticar os braços e abra as pontas no final.",
+    dicas: ["Cotovelos parados, só o antebraço se move", "Tronco levemente inclinado à frente", "Volte até 90 graus, sem deixar a carga puxar você"],
+    erros: ["Abrir os cotovelos", "Usar o corpo todo pra empurrar", "Carga pesada demais"]
+  },
+  peckDeck: {
+    nome: "Crucifixo na máquina (peck deck)", img: "Butterfly", musculo: "Peito", series: 3,
+    reps: "12-15", descanso: 45,
+    como: "Sentada com as costas apoiadas e os antebraços ou mãos nas almofadas. Feche os braços à frente do peito, segure 1 segundo e volte devagar até sentir o peito alongar.",
+    dicas: ["Cotovelos levemente dobrados", "Peito aberto, ombros baixos", "Carga leve a moderada"],
+    erros: ["Voltar demais e forçar o ombro", "Usar impulso", "Encolher os ombros"]
+  },
+  abdPolia: {
+    nome: "Abdominal na polia", img: "Cable_Crunch", musculo: "Abdômen", series: 3,
+    reps: "12-15", descanso: 30,
+    como: "Ajoelhada de frente para a polia alta, corda junto à cabeça. Curve o tronco para baixo contraindo a barriga e volte devagar.",
+    dicas: ["O movimento vem da barriga, não do quadril", "Carga leve", "Expire ao descer"],
+    erros: ["Puxar com os braços", "Sentar o quadril para trás", "Carga alta demais"]
+  },
+  puxadaTri: {
+    nome: "Puxada com pegada fechada", img: "Close-Grip_Front_Lat_Pulldown", musculo: "Costas", series: 3,
+    reps: "10-12", descanso: 60,
+    como: "Sentada, pegada de triângulo ou palmas voltadas para você. Puxe até o peito levando os cotovelos para baixo, junto ao corpo, e volte devagar.",
+    dicas: ["Peito aberto, ombros longe das orelhas", "Cotovelos rentes ao corpo", "Volte até esticar os braços"],
+    erros: ["Jogar o tronco para trás", "Encolher os ombros", "Puxar com as mãos em vez das costas"]
+  },
+  remadaMaq: {
+    nome: "Remada na máquina", img: "Leverage_Iso_Row", musculo: "Costas", series: 3,
+    reps: "10-12", descanso: 60,
+    como: "Sentada com o peito apoiado no encosto. Puxe as pegadas em direção ao corpo juntando as escápulas e volte devagar.",
+    dicas: ["Peito colado no apoio", "Aperte as costas por 1 segundo", "Ombros baixos"],
+    erros: ["Soltar o peso na volta", "Puxar só com os braços", "Encolher os ombros"]
+  },
+  roscaPolia: {
+    nome: "Rosca na polia", img: "Standing_Biceps_Cable_Curl", musculo: "Bíceps", series: 3,
+    reps: "10-12", descanso: 45,
+    como: "Em pé de frente para a polia baixa, cotovelos colados ao corpo. Dobre os cotovelos subindo a barra e desça devagar até esticar.",
+    dicas: ["A polia mantém tensão o tempo todo", "Sem balançar o corpo", "Desça em 2 a 3 segundos"],
+    erros: ["Usar impulso das costas", "Mexer os cotovelos pra frente", "Soltar o peso na descida"]
+  },
+  martPolia: {
+    nome: "Rosca martelo na polia (corda)", img: "Cable_Hammer_Curls_-_Rope_Attachment", musculo: "Bíceps e antebraço", series: 3,
+    reps: "12", descanso: 45,
+    como: "De frente para a polia baixa com a corda, palmas viradas uma para a outra. Dobre os cotovelos subindo a corda e desça devagar.",
+    dicas: ["Cotovelos parados ao lado do corpo", "Punhos retos", "Controle a descida"],
+    erros: ["Balançar o corpo", "Abrir os cotovelos", "Carga pesada demais"]
+  },
+  abdInfra: {
+    nome: "Abdominal infra", img: "Reverse_Crunch", musculo: "Abdômen", series: 3,
+    reps: "12-15", descanso: 30,
+    como: "Deitada, joelhos dobrados no ar. Leve os joelhos em direção ao peito tirando o quadril levemente do chão e volte devagar.",
+    dicas: ["Lombar apoiada no chão", "Movimento curto e controlado", "Expire ao subir"],
+    erros: ["Balançar as pernas com impulso", "Arquear a lombar", "Fazer rápido"]
+  },
+  smith: {
+    nome: "Agachamento no smith", img: "Smith_Machine_Squat", musculo: "Pernas e glúteos", series: 3,
+    reps: "10-12", descanso: 75,
+    como: "Barra do smith nas costas, pés levemente à frente do corpo, na largura dos ombros. Desça até as coxas ficarem perto de paralelas ao chão e suba empurrando com o calcanhar.",
+    dicas: ["A barra guiada ajuda a manter o equilíbrio", "Joelhos acompanham a direção dos pés", "Abdômen firme"],
+    erros: ["Joelhos entrando pra dentro", "Descer só um pouquinho", "Tirar o calcanhar do chão"]
+  },
+  flexora: {
+    nome: "Cadeira flexora", img: "Seated_Leg_Curl", musculo: "Posterior de coxa", series: 3,
+    reps: "12-15", descanso: 45,
+    como: "Sentada com as costas apoiadas e o apoio sobre as panturrilhas. Dobre os joelhos levando os calcanhares para baixo e para trás e volte devagar.",
+    dicas: ["Costas coladas no encosto", "Controle a volta, 3 segundos", "Peso moderado"],
+    erros: ["Soltar o peso na volta", "Tirar o bumbum do assento", "Movimento curto demais"]
+  },
+  pelvica: {
+    nome: "Elevação pélvica", img: "Barbell_Hip_Thrust", musculo: "Glúteos", series: 3,
+    reps: "10-12", descanso: 60,
+    como: "Costas apoiadas num banco, pés no chão. Suba o quadril até o corpo formar uma linha reta do ombro ao joelho e aperte o glúteo.",
+    dicas: ["Comece só com o peso do corpo se for novidade", "Queixo levemente recolhido", "Aperte o glúteo 1 segundo no topo"],
+    erros: ["Arquear a lombar no topo", "Empurrar com a ponta dos pés", "Pés muito perto ou muito longe"]
+  },
+  panturrilhaSent: {
+    nome: "Panturrilha sentada", img: "Seated_Calf_Raise", musculo: "Panturrilha", series: 3,
+    reps: "15-20", descanso: 30,
+    como: "Sentada na máquina com o apoio sobre os joelhos e a ponta dos pés na plataforma. Suba o máximo que conseguir, segure 1 segundo e desça alongando.",
+    dicas: ["Amplitude completa vale mais que carga", "Movimento lento", "Desça até sentir alongar"],
+    erros: ["Quicar no movimento", "Amplitude curta", "Carga alta demais"]
   }
 };
 
 const TREINOS = {
-  push: { nome: "Push", sub: "peito, ombro e tríceps", cor: "#2f5bff", ex: ["supino", "desenvolvimento", "lateral", "trBanco", "trTesta", "abdSolo"] },
-  pull: { nome: "Pull", sub: "costas e bíceps", cor: "#00a37a", ex: ["puxada", "remada", "crucifixoInv", "rosca", "martelo", "abdMaq"] },
-  legs: { nome: "Legs", sub: "pernas e glúteo", cor: "#ff6a3d", ex: ["agacho", "legpress", "stiff", "extensora", "abducao", "panturrilha", "prancha"] }
+  push: { nome: "Push", sub: "peito, ombro e tríceps", cor: "#2f5bff", ex: ["supino", "desenvolvimento", "lateral", "trBanco", "trTesta", "abdSolo"], exB: ["supinoInc", "desenvMaq", "lateral", "trPolia", "peckDeck", "abdPolia"] },
+  pull: { nome: "Pull", sub: "costas e bíceps", cor: "#00a37a", ex: ["puxada", "remada", "crucifixoInv", "rosca", "martelo", "abdMaq"], exB: ["puxadaTri", "remadaMaq", "crucifixoInv", "roscaPolia", "martPolia", "abdInfra"] },
+  legs: { nome: "Legs", sub: "pernas e glúteo", cor: "#ff6a3d", ex: ["agacho", "legpress", "stiff", "extensora", "abducao", "panturrilha", "prancha"], exB: ["smith", "legpress", "flexora", "extensora", "pelvica", "panturrilhaSent", "abdMaq"] }
 };
 
 const DICAS = [

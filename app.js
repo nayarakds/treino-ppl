@@ -23,6 +23,9 @@ function proximo() {
   const ult = S.feitos[S.feitos.length - 1].tipo;
   return ORDEM[(ORDEM.indexOf(ult) + 1) % 3];
 }
+// alterna a versão do treino (A/B) a cada vez que o mesmo treino é feito
+function versao(tipo) { return S.feitos.filter(f => f.tipo === tipo).length % 2; }
+function listaEx(tipo) { const T = TREINOS[tipo]; return versao(tipo) && T.exB ? T.exB : T.ex; }
 function semanaDoPlano() {
   if (!S.inicio) return 1;
   return Math.floor((Date.now() - new Date(S.inicio)) / 6048e5) + 1;
@@ -108,7 +111,7 @@ function vHoje() {
     <div class="cartela">${cartela}</div>
     <p class="small mute" style="margin:8px 0 22px">${msg}</p>
     <h2>No treino de hoje</h2>
-    <div class="list">${T.ex.map(id => `<div><span>${EX[id].nome}</span><span class="mute">${nSeries(id)}x${EX[id].reps.replace(" segundos","s")}</span></div>`).join("")}</div>`;
+    <div class="list">${listaEx(tipo).map(id => `<div><span>${EX[id].nome}</span><span class="mute">${nSeries(id)}x${EX[id].reps.replace(" segundos","s")}</span></div>`).join("")}</div>`;
   $("#go").onclick = () => iniciar(tipo);
   app.querySelectorAll(".pick button").forEach(b => (b.onclick = () => { escolhido = b.dataset.o; vHoje(); }));
 }
@@ -117,13 +120,13 @@ function iniciar(tipo) {
   if (!S.inicio) { S.inicio = hoje(); save(); }
   escolhido = null;
   sessao = { tipo, series: {}, bike: false, t0: Date.now() };
-  TREINOS[tipo].ex.forEach(id => (sessao.series[id] = Array(nSeries(id)).fill(false)));
+  listaEx(tipo).forEach(id => (sessao.series[id] = Array(nSeries(id)).fill(false)));
   view = "treino"; render();
 }
 
 function vTreino() {
   const T = TREINOS[sessao.tipo];
-  const cards = T.ex.map(id => {
+  const cards = listaEx(sessao.tipo).map(id => {
     const e = EX[id];
     return `
     <article class="card" data-id="${id}">
