@@ -120,3 +120,4 @@ details li{margin-bottom:4px}
 .stk svg{width:82%}
 .stk.vazio{background:transparent;border:2px dashed var(--line);box-shadow:none;transform:none}
 .stk.vazio.hoje{border-color:var(--ink)}
+.pick button.sel{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}

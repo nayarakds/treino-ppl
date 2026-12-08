@@ -15,6 +15,7 @@ const hoje = () => new Date().toISOString().slice(0, 10);
 
 let view = "hoje";
 let tDur = null;
+let escolhido = null; // treino escolhido na home (null = o da vez)
 let sessao = null; // { tipo, series:{exId:[bool]}, bike:bool }
 
 function proximo() {
@@ -71,7 +72,7 @@ function render() {
 }
 
 function vHoje() {
-  const tipo = proximo(), T = TREINOS[tipo];
+  const tipo = escolhido || proximo(), T = TREINOS[tipo];
   const sem = feitosNaSemana();
   const dow = new Date().getDay();
   const h = new Date().getHours();
@@ -101,19 +102,20 @@ function vHoje() {
       </div>
       <span class="tempo">${T.sub} · uns 35 min + bike</span>
     </section>
-    <p class="small mute" style="margin:0 0 8px">quer outro treino hoje?</p>
-    <div class="pick">${ORDEM.map(o => `<button data-o="${o}"><span class="mini" style="background:${TREINOS[o].cor}">${mascote(o)}</span>${TREINOS[o].nome}</button>`).join("")}</div>
+    <p class="small mute" style="margin:0 0 8px">${tipo === proximo() ? "quer outro treino hoje?" : "treino trocado, toque em Bora treinar quando quiser"}</p>
+    <div class="pick">${ORDEM.map(o => `<button data-o="${o}" class="${o === tipo ? "sel" : ""}"><span class="mini" style="background:${TREINOS[o].cor}">${mascote(o)}</span>${TREINOS[o].nome}</button>`).join("")}</div>
     <h2 style="margin-top:22px">Sua semana</h2>
     <div class="cartela">${cartela}</div>
     <p class="small mute" style="margin:8px 0 22px">${msg}</p>
     <h2>No treino de hoje</h2>
     <div class="list">${T.ex.map(id => `<div><span>${EX[id].nome}</span><span class="mute">${nSeries(id)}x${EX[id].reps.replace(" segundos","s")}</span></div>`).join("")}</div>`;
   $("#go").onclick = () => iniciar(tipo);
-  app.querySelectorAll(".pick button").forEach(b => (b.onclick = () => iniciar(b.dataset.o)));
+  app.querySelectorAll(".pick button").forEach(b => (b.onclick = () => { escolhido = b.dataset.o; vHoje(); }));
 }
 
 function iniciar(tipo) {
   if (!S.inicio) { S.inicio = hoje(); save(); }
+  escolhido = null;
   sessao = { tipo, series: {}, bike: false, t0: Date.now() };
   TREINOS[tipo].ex.forEach(id => (sessao.series[id] = Array(nSeries(id)).fill(false)));
   view = "treino"; render();
